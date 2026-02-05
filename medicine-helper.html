@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>老人药盒助手</title>
+<style>
+body { font-size: 28px; padding: 20px; font-family: sans-serif; }
+input, button { font-size: 28px; padding: 10px; margin: 5px 0; }
+button { width: 100%; }
+.card { border:1px solid #ccc; padding:10px; margin-top:10px; border-radius:10px; }
+.card div { margin:5px 0; }
+</style>
+</head>
+<body>
+<h1>老人药盒助手</h1>
+<button onclick="addMedicine()">➕ 添加药品</button>
+<div id="medList"></div>
+
+<script>
+let medicineList = JSON.parse(localStorage.getItem('medicineList') || '[]');
+
+function saveStorage() {
+    localStorage.setItem('medicineList', JSON.stringify(medicineList));
+    renderList();
+}
+
+function addMedicine() {
+    medicineList.push({name:'', perBox:1, current:0, dailyDose:1});
+    saveStorage();
+}
+
+function renderList() {
+    const container = document.getElementById('medList');
+    container.innerHTML = '';
+    medicineList.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <div>药名: <input value="${item.name}" oninput="updateName(${index}, this.value)"></div>
+            <div>每盒含量: <input type="number" value="${item.perBox}" oninput="updatePerBox(${index}, this.value)"></div>
+            <div>当前剩余: <input type="number" value="${item.current}" oninput="updateCurrent(${index}, this.value)"></div>
+            <div>每天剂量: <input type="number" value="${item.dailyDose}" oninput="updateDailyDose(${index}, this.value)"></div>
+            <div style="color:blue;">下月需买: ${calculateNeeded(item)} 盒</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function updateName(idx, val) { medicineList[idx].name = val; saveStorage(); }
+function updatePerBox(idx, val) { medicineList[idx].perBox = parseInt(val)||1; saveStorage(); }
+function updateCurrent(idx, val) { medicineList[idx].current = parseInt(val)||0; saveStorage(); }
+function updateDailyDose(idx, val) { medicineList[idx].dailyDose = parseInt(val)||1; saveStorage(); }
+
+function calculateNeeded(item) {
+    const now = new Date();
+    let year = now.getFullYear();
+    let month = now.getMonth() + 1;
+    let nextMonth = month === 12 ? 1 : month + 1;
+    let nextMonthYear = month === 12 ? year + 1 : year;
+    let days = new Date(nextMonthYear, nextMonth, 0).getDate();
+    let total = item.dailyDose * days - item.current;
+    return total <= 0 ? 0 : Math.ceil(total / item.perBox);
+}
+
+renderList();
+</script>
+</body>
+</html>
