@@ -26,9 +26,10 @@ function saveStorage() {
 
 function addMedicine() {
     medicineList.push({name:'', perBox:1, current:0, dailyDose:1});
-    saveStorage();
+    renderList();
 }
 
+// 渲染列表
 function renderList() {
     const container = document.getElementById('medList');
     container.innerHTML = '';
@@ -36,21 +37,44 @@ function renderList() {
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-            <div>药名: <input value="${item.name}" oninput="updateName(${index}, this.value)"></div>
-            <div>每盒含量: <input type="number" value="${item.perBox}" oninput="updatePerBox(${index}, this.value)"></div>
-            <div>当前剩余: <input type="number" value="${item.current}" oninput="updateCurrent(${index}, this.value)"></div>
-            <div>每天剂量: <input type="number" value="${item.dailyDose}" oninput="updateDailyDose(${index}, this.value)"></div>
+            <div>药名: <input value="${item.name}" 
+                        oninput="updateNameInput(${index}, this.value)" 
+                        onblur="updateName(${index}, this.value)"></div>
+            <div>每盒含量: <input type="number" value="${item.perBox}" 
+                        oninput="updatePerBoxInput(${index}, this.value)" 
+                        onblur="updatePerBox(${index}, this.value)"></div>
+            <div>当前剩余: <input type="number" value="${item.current}" 
+                        oninput="updateCurrentInput(${index}, this.value)" 
+                        onblur="updateCurrent(${index}, this.value)"></div>
+            <div>每天剂量: <input type="number" value="${item.dailyDose}" 
+                        oninput="updateDailyDoseInput(${index}, this.value)" 
+                        onblur="updateDailyDose(${index}, this.value)"></div>
             <div style="color:blue;">下月需买: ${calculateNeeded(item)} 盒</div>
         `;
         container.appendChild(card);
     });
 }
 
-function updateName(idx, val) { medicineList[idx].name = val; saveStorage(); }
+// 中文输入法友好，仅更新内存
+function updateNameInput(idx, val) {
+    medicineList[idx].name = val;
+}
+function updateName(idx, val) {
+    medicineList[idx].name = val;
+    saveStorage();
+}
+
+// 数字输入仅更新内存
+function updatePerBoxInput(idx, val) { medicineList[idx].perBox = val; }
 function updatePerBox(idx, val) { medicineList[idx].perBox = parseInt(val)||1; saveStorage(); }
+
+function updateCurrentInput(idx, val) { medicineList[idx].current = val; }
 function updateCurrent(idx, val) { medicineList[idx].current = parseInt(val)||0; saveStorage(); }
+
+function updateDailyDoseInput(idx, val) { medicineList[idx].dailyDose = val; }
 function updateDailyDose(idx, val) { medicineList[idx].dailyDose = parseInt(val)||1; saveStorage(); }
 
+// 计算下月需要购买的盒数
 function calculateNeeded(item) {
     const now = new Date();
     let year = now.getFullYear();
